@@ -1,4 +1,4 @@
-SUIVI TAXI - version installable
+RECAP TAXI - version installable
 =================================
 
 Contenu
@@ -21,4 +21,4 @@ Important
     fichier a cette version en ligne, fais Reglages > Sauvegarde > Exporter dans l'ancienne,
     puis Importer dans la nouvelle.
   - Pour mettre a jour l'appli : remplace index.html et change VERSION dans service-worker.js
-    (par exemple 'suivi-taxi-v2').
+    (par exemple 'recap-taxi-v5').
