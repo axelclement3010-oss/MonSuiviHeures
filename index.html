@@ -321,11 +321,41 @@ details.acc[open] summary::after{transform:rotate(-135deg)}
 #dayEditor .actions{margin-top:6px}
 #dayEditor .hint{margin:3px 0 0;font-size:.74rem}
 #dayEditor .fer-box{padding:8px 10px;margin-bottom:8px}
+/* logo cliquable */
+.logobtn{border:0;padding:0;cursor:pointer;font-family:inherit;color:inherit}
+.lbx{position:fixed;inset:0;z-index:130;background:rgba(8,12,20,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;cursor:zoom-out}
+.lbx img{max-width:92vw;max-height:76vh;border-radius:18px;background:#fff;box-shadow:0 14px 50px rgba(0,0,0,.5);object-fit:contain}
+.lbx .em{width:min(70vw,300px);height:min(70vw,300px);border-radius:28px;background:var(--brand);display:grid;place-items:center;font-size:min(36vw,150px)}
+.lbx p{margin:0;color:#fff;font-weight:700;font-size:1.1rem;text-align:center}
+.lbx small{color:#ffffffb0;font-size:.8rem}
+/* thèmes */
+.themegal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.thc{border:1.5px solid var(--line);border-radius:14px;padding:8px;background:var(--tb);color:var(--ti);text-align:left;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:4px;min-height:84px}
+.thc b{font-size:.9rem}.thc small{font-size:.68rem;opacity:.7}
+.thc .tp{display:flex;gap:4px;align-items:center;background:var(--ts);border-radius:8px;padding:5px 6px;border:1px solid rgba(128,128,128,.25)}
+.thc .tp i{display:block;height:10px;border-radius:5px;background:var(--tc)}.thc .tp i:first-child{width:22px}.thc .tp i:last-child{flex:1;background:var(--ti);opacity:.25}
+.thc.sel{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand)}
+/* calendrier amélioré */
+.calTitleBtn{flex:1;background:none;border:0;font-family:var(--ffh);font-weight:800;font-size:1.1rem;letter-spacing:-.01em;color:var(--ink);cursor:pointer;text-align:center;padding:8px 0;min-height:48px}
+.calTitleBtn::after{content:' ▾';font-size:.7em;color:var(--muted)}
+.vh{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;border:0;padding:0;min-height:0}
+.cal-head{position:relative}
+.calsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+.calsum .cs{background:var(--brand-soft);border-radius:12px;padding:7px 4px;text-align:center}
+.calsum .cs span{display:block;font-size:.66rem;font-weight:700;color:var(--brand-ink);opacity:.85;text-transform:uppercase;letter-spacing:.04em}
+.calsum .cs b{display:block;font-size:1.02rem;font-weight:800;color:var(--ink)}
+.day{min-height:72px}
+.day .v{font-size:.82rem}
+.day.sun .n{color:var(--bad)}
+.day.today{box-shadow:0 0 0 2px var(--brand),0 2px 8px rgba(0,0,0,.12)}
+.day.today .n{background:var(--brand);color:var(--on-brand);border-radius:10px;padding:0 6px}
+.day:active{transform:scale(.96)}
+.wk.cur{border-color:var(--brand);border-style:solid}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brandmark"><span class="logo" id="appLogo" aria-hidden="true">🚕</span><span id="appName">Recap Taxi</span></div>
+  <div class="brandmark"><button type="button" class="logo logobtn" id="appLogo" aria-label="Agrandir l’image">🚕</button><span id="appName">Recap Taxi</span></div>
   <span id="status" role="status"></span>
 </header>
 <main>
@@ -352,8 +382,9 @@ details.acc[open] summary::after{transform:rotate(-135deg)}
 <!-- ============ CALENDRIER ============ -->
 <section class="view" id="v-cal">
   <div class="card">
-    <div class="cal-head"><button class="btn" id="calPrev" aria-label="Mois précédent">‹</button><strong id="calTitle"></strong><button class="btn" id="calNext" aria-label="Mois suivant">›</button></div>
+    <div class="cal-head"><button class="btn" id="calPrev" aria-label="Mois précédent">‹</button><button type="button" class="calTitleBtn" id="calTitle" aria-label="Choisir un mois"></button><input type="month" id="calPick" class="vh" tabindex="-1" aria-hidden="true"><button class="btn" id="calNext" aria-label="Mois suivant">›</button></div>
     <div class="actions" style="margin:0 0 12px"><button class="btn sm" id="calToday">Aujourd’hui</button><button class="btn sm" id="calNote">💬 Ajouter une note</button><button class="btn sm" id="calLeave">🏖️ Congés / repos</button></div>
+    <div class="calsum" id="calSum"></div>
     <div class="cal" id="calGrid"></div>
     <div class="legend"><span><i style="background:var(--t-work-bg)"></i>Travail</span><span><i style="background:var(--t-cp-bg)"></i>CP</span><span><i style="background:var(--t-rp-bg)"></i>Repos payé</span><span><i style="background:var(--t-rest-bg)"></i>Repos</span><span><i style="background:var(--t-ferie-bg)"></i>Férié compté</span><span><i style="background:var(--t-sick-bg)"></i>Arrêt</span><span>🌙 nuit · 💬 note · ⏰ changement d’heure · ● férié</span></div>
     <p class="hint">Touche un jour pour le saisir. La colonne « Sem. » donne le total de la semaine : en vert ce qui part dans la cagnotte, en orange <b>−</b> ce que tu en utilises pour compléter. Touche-la pour valider la semaine.</p>
@@ -452,9 +483,11 @@ details.acc[open] summary::after{transform:rotate(-135deg)}
 <details class="acc" id="acc-look"><summary><span class="ic">🎨</span><span class="tt"><b>Apparence</b><small id="sum-look"></small></span></summary><div class="acc-body">
   <div class="field"><label for="s_name">Nom de l’application</label><input type="text" id="s_name" maxlength="30" placeholder="Recap Taxi" autocomplete="off"></div>
   <div class="field"><label>Image (logo)</label>
-    <div class="logorow"><span class="logo big" id="logoPrev">🚕</span><div class="actions" style="margin:0"><button type="button" class="btn sm" id="logoPick">📷 Choisir une photo</button><button type="button" class="btn sm" id="logoReset">Remettre 🚕</button></div></div>
+    <div class="logorow"><span class="logo big" id="logoPrev" role="button" tabindex="0" style="cursor:zoom-in" aria-label="Agrandir l’image">🚕</span><div class="actions" style="margin:0"><button type="button" class="btn sm" id="logoPick">📷 Choisir une photo</button><button type="button" class="btn sm" id="logoReset">Remettre 🚕</button></div></div>
     <input type="file" id="logoFile" accept="image/*" hidden>
-    <p class="hint">La photo est recadrée en carré et gardée sur cet appareil (elle fait partie des sauvegardes).</p></div>
+    <p class="hint">La photo est gardée sur cet appareil (elle n’est pas incluse dans les sauvegardes). Touche-la en haut à gauche pour l’agrandir.</p></div>
+  <div class="field"><label>Thèmes</label><div class="themegal" id="themeGal"></div><p class="hint">Touche un thème pour l’appliquer. Tu peux ensuite changer chaque couleur dans « Palette de couleurs » plus bas.</p></div>
+  <div class="field"><label for="s_start">Page d’ouverture</label><select id="s_start" data-set="startView"><option value="cal">Calendrier</option><option value="home">Accueil</option><option value="report">Bilans</option></select></div>
   <div class="field" id="fTheme"><label>Thème</label><div class="seg" id="themeSeg"><button type="button" data-theme="auto"><span>🌗</span>Auto</button><button type="button" data-theme="light"><span>☀️</span>Clair</button><button type="button" data-theme="dark"><span>🌙</span>Sombre</button></div></div>
   <div class="field" id="fAccent"><label>Couleur principale</label><div class="swatches" id="accentSw"><button type="button" class="sw" data-accent="taxi" aria-label="Jaune taxi"></button><button type="button" class="sw" data-accent="ocean" aria-label="Bleu océan"></button><button type="button" class="sw" data-accent="forest" aria-label="Vert forêt"></button><button type="button" class="sw" data-accent="plum" aria-label="Violet prune"></button><button type="button" class="sw" data-accent="coral" aria-label="Corail"></button></div></div>
   <div class="field"><label>Police d’écriture</label><div class="fonts" id="fontSeg">
@@ -596,7 +629,7 @@ const DEF={
   meals:1,mealMode:'manual',mealMin:6,mealSecond:0,payMeal:0,
   hireDate:'',cpMethod:'hire',cpAdj:0,cpRef:'',cpBal:0,cpAcc:2.5,cpMode:'ouvrables',cpAccrual:'month',
   payRate:0,payNight:0,majNight:0,majSun:0,majHol:0,ot2:39,ot3:43,majOt1:15,majOt2:25,majOt3:50,otQuota:220,goal:0,netPct:22,mutuelle:31.5,situation:'single',kids:0,isolated:false,pasMode:'auto',pasRate:0,otExempt:true,otCap:7500,
-  theme:'auto',accent:'taxi',textSize:'normal',font:'inter',custom:null,appName:'Recap Taxi',logo:''
+  theme:'auto',accent:'taxi',textSize:'normal',font:'inter',custom:null,appName:'Recap Taxi',logo:'',startView:'cal'
 };
 const TYPES={work:'Travail',cp:'Congé payé',rp:'Repos payé',rest:'Repos',sick:'Arrêt maladie',ferie:'Férié (heures comptées)',note:'Note'};
 const TLAB={work:'Travail',cp:'CP',rp:'Repos payé',rest:'Repos',sick:'Arrêt',ferie:'Férié',note:'Note'};
@@ -1098,7 +1131,15 @@ const CU_PRESETS=[
  {n:'Classique',bg:'#f4efe6',surface:'#fffcf7',ink:'#231f20',brand:'#8a1c2b',work:'#7d1a28',cp:'#25563f',rp:'#55407f',rest:'#5f5846',sick:'#a02c26',ferie:'#6f4a00'},
  {n:'Sombre menthe',bg:'#0c1117',surface:'#151b23',ink:'#e8edf3',brand:'#34d399',work:'#7de8c0',cp:'#9cc2ff',rp:'#cdb5f6',rest:'#b8b8b8',sick:'#ffa59e',ferie:'#f3c872'},
  {n:'Contraste fort',bg:'#ffffff',surface:'#ffffff',ink:'#000000',brand:'#ffd400',work:'#001a66',cp:'#004d1f',rp:'#3a0f7a',rest:'#222222',sick:'#8a0000',ferie:'#5a3b00'},
- {n:'Orange doux',bg:'#f1f4f7',surface:'#ffffff',ink:'#1f2933',brand:'#e8590c',work:'#1e4f87',cp:'#17694a',rp:'#5a3a98',rest:'#5a6672',sick:'#a02c26',ferie:'#7a4a00'}];
+ {n:'Orange doux',bg:'#f1f4f7',surface:'#ffffff',ink:'#1f2933',brand:'#e8590c',work:'#1e4f87',cp:'#17694a',rp:'#5a3a98',rest:'#5a6672',sick:'#a02c26',ferie:'#7a4a00'},
+ {n:'Océan',bg:'#eef6fb',surface:'#ffffff',ink:'#0b2239',brand:'#0e7fc0',work:'#0b4f80',cp:'#0f766e',rp:'#6d4bb0',rest:'#5b6b78',sick:'#b3362f',ferie:'#8a5200'},
+ {n:'Forêt',bg:'#eff4ee',surface:'#fcfefb',ink:'#17261b',brand:'#2e7d32',work:'#1b5e20',cp:'#0f6b73',rp:'#5e3c8f',rest:'#5a6455',sick:'#a02c26',ferie:'#7a4d00'},
+ {n:'Lavande',bg:'#f5f1fa',surface:'#ffffff',ink:'#231a33',brand:'#6d4acb',work:'#4b2fa0',cp:'#14684f',rp:'#8a3f9c',rest:'#62586e',sick:'#a02c26',ferie:'#7a4d00'},
+ {n:'Rose poudré',bg:'#fbf1f3',surface:'#ffffff',ink:'#2d1b21',brand:'#c2255c',work:'#a61e4d',cp:'#1d6b50',rp:'#5f3dc4',rest:'#6a5a5f',sick:'#a02c26',ferie:'#7a4d00'},
+ {n:'Café',bg:'#f3ece4',surface:'#fffaf5',ink:'#2b1d14',brand:'#8b5a2b',work:'#6b4423',cp:'#2f6b4f',rp:'#6b4a8f',rest:'#6f6354',sick:'#a02c26',ferie:'#7a4d00'},
+ {n:'Graphite',bg:'#14161a',surface:'#1d2025',ink:'#eceef1',brand:'#ffb020',work:'#ffd37a',cp:'#7de0b0',rp:'#c4b0f5',rest:'#b4b8bf',sick:'#ff9d96',ferie:'#ffc766'},
+ {n:'Nuit bleue',bg:'#0b1220',surface:'#131c2e',ink:'#e6edf8',brand:'#4da3ff',work:'#9cc7ff',cp:'#7ee0c3',rp:'#c3b1f5',rest:'#b6bdc9',sick:'#ffa59e',ferie:'#f3c872'},
+ {n:'Rouge sombre',bg:'#160d0f',surface:'#21151a',ink:'#f3e8ea',brand:'#ff5a5f',work:'#ffb3b6',cp:'#8ae0b5',rp:'#cbb2f5',rest:'#bfb3b5',sick:'#ff9d96',ferie:'#f3c872'}];
 const CU_VARS=['--bg','--surface','--surface2','--ink','--muted','--line','--shadow','--ok','--bad','--warn-bg','--warn-line','--brand','--brand-soft','--brand-ink','--on-brand','--h','--t-work-bg','--t-work','--t-cp-bg','--t-cp','--t-rp-bg','--t-rp','--t-rest-bg','--t-rest','--t-sick-bg','--t-sick','--t-ferie-bg','--t-ferie'];
 function hex2rgb(h){h=String(h||'').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return(h.length!==6||isNaN(n))?[0,0,0]:[n>>16&255,n>>8&255,n&255];}
 function rgb2hex(a){return '#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');}
@@ -1439,23 +1480,33 @@ function renderCal(){
   for(let k=weekKey(first);k<=last;k=addDays(k,7)){
     for(let i=0;i<7;i++){
       const ds=addDays(k,i),d=data.days[ds],inM=ds.slice(0,7)===y+'-'+pre,c=document.createElement('button');c.type='button';
-      c.className='day'+(inM?'':' out')+(ds===today?' today':'')+(d?' t-'+d.type:'')+(holiday(ds)?' hol':'');
+      c.className='day'+(inM?'':' out')+(ds===today?' today':'')+(d?' t-'+d.type:'')+(holiday(ds)?' hol':'')+(i===6?' sun':'')+(i===5?' sat':'');
       const v=!d?'':d.type==='work'?fmtShort(d.min):d.type==='cp'?'CP':d.type==='rp'?'RP':d.type==='sick'?'AM':d.type==='ferie'?'FÉ '+fmtShort(d.cred*60):'R';
       c.innerHTML='<span class="n">'+(+ds.slice(8))+'</span><span class="v">'+v+'</span><span class="m">'+(d&&d.type==='work'&&d.night?'🌙':'')+(noteOf(ds)?'💬':'')+(dstLabel(ds)?'⏰':'')+'</span>';
       c.setAttribute('aria-label',longDate(ds)+(d?' : '+TYPES[d.type]:'')+(noteOf(ds)?' (note)':''));
       c.onclick=()=>openEditor(ds);grid.append(c);
     }
-    const w=W().map[k],s=document.createElement('button');s.type='button';s.className='wk'+(w&&w.valid?' ok':'')+(w&&w.used?' used':'');
+    const w=W().map[k],s=document.createElement('button');s.type='button';s.className='wk'+(w&&w.valid?' ok':'')+(w&&w.used?' used':'')+(weekKey(today)===k?' cur':'');
     s.innerHTML=(w&&w.tot?fmtShort(w.tot):'–')+(w&&w.used?'<small class="u">−'+fmtShort(w.used)+'</small>':(w&&w.surplus?'<small>+'+fmtShort(w.surplus)+'</small>':''));
     s.setAttribute('aria-label','Semaine '+isoWeek(k)+(w&&w.tot?' : '+fmtH(w.tot):'')+(w&&w.valid?', validée':'')+'. Toucher pour valider la semaine');
     s.onclick=()=>openWeek(k);grid.append(s);
   }
+  {const t=rangeStats(first,last),hrs=t.work+t.fer;
+   $('calSum').innerHTML='<div class="cs"><span>Heures</span><b>'+(hrs?fmtH(hrs):'–')+'</b></div><div class="cs"><span>Jours</span><b>'+(t.wd||'–')+'</b></div><div class="cs"><span>Nuit</span><b>'+(t.night?fmtH(t.night):'–')+'</b></div><div class="cs"><span>Paniers</span><b>'+(t.meals||'–')+'</b></div>';}
   const sp=[];for(let d=first;d<=last;d=addDays(d,1)){const h=holiday(d),dl=dstLabel(d);if(h)sp.push('<b>'+(+d.slice(8))+'</b> '+esc(h));if(dl)sp.push('⏰ <b>'+(+d.slice(8))+'</b> '+esc(dl.replace(/ \(.*\)/,'')));}
   $('calSpecial').innerHTML=sp.length?'Ce mois-ci : '+sp.join(' · '):'';
   const ns=Object.keys(data.notes).filter(k=>k>=first&&k<=last&&noteOf(k)).sort();
   $('calNotes').innerHTML=ns.length?ns.map(k=>'<div class="note-li" data-n="'+k+'"><b>'+esc(shortDate(k))+'</b><span>'+esc(noteOf(k))+'</span></div>').join(''):'<p class="muted" style="margin:0">Aucune note ce mois-ci. Touche « Ajouter une note » pour en créer une sur n’importe quel jour.</p>';
 }
 $('calNotes').addEventListener('click',e=>{const el=e.target.closest('[data-n]');if(el)openNote(el.dataset.n);});
+$('calTitle').addEventListener('click',()=>{const i=$('calPick');i.value=calM.getFullYear()+'-'+pad(calM.getMonth()+1);try{i.showPicker();}catch(e){try{i.focus();i.click();}catch(e2){}}});
+$('calPick').addEventListener('change',e=>{const v=e.target.value;if(!/^\d{4}-\d{2}$/.test(v))return;calM=new Date(+v.slice(0,4),+v.slice(5)-1,1,12);renderCal();});
+(function(){let sx=0,sy=0,t0=0;const g=$('calGrid');
+  g.addEventListener('touchstart',e=>{const t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;t0=Date.now();},{passive:true});
+  g.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-t0<700){calM=new Date(calM.getFullYear(),calM.getMonth()+(dx<0?1:-1),1,12);renderCal();g.dataset.sw=String(Date.now());}},{passive:true});
+  g.addEventListener('click',e=>{if(g.dataset.sw&&Date.now()-(+g.dataset.sw)<400){e.stopPropagation();e.preventDefault();}},true);
+})();
 $('calPrev').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1,12);renderCal();};
 $('calNext').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1,12);renderCal();};
 $('calToday').onclick=()=>{const n=new Date();calM=new Date(n.getFullYear(),n.getMonth(),1,12);renderCal();};
@@ -1692,8 +1743,23 @@ $('trashEmpty').onclick=()=>ask('Vider définitivement la corbeille ?',()=>{data
 $('themeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;data.settings.theme=b.dataset.theme;save();renderAll();});
 $('accentSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;data.settings.accent=b.dataset.accent;save();renderAll();});
 $('s_name').addEventListener('change',e=>{data.settings.appName=e.target.value.trim().slice(0,30);save();renderAll();toast('Nom enregistré ✓');});
+const LOGOBIG='taxiSuivi_logoBig';
+function logoBigGet(){try{return localStorage.getItem(LOGOBIG)||'';}catch(e){return '';}}
+function openLogoBox(){
+  const old=document.getElementById('lbx');if(old){old.remove();return;}
+  const bx=document.createElement('div');bx.className='lbx';bx.id='lbx';bx.setAttribute('role','dialog');bx.setAttribute('aria-label','Image agrandie');
+  const big=logoBigGet()||data.settings.logo;
+  if(big){const im=document.createElement('img');im.alt='';im.src=big;bx.appendChild(im);}
+  else{const d=document.createElement('div');d.className='em';d.textContent='🚕';bx.appendChild(d);}
+  const t=document.createElement('p');t.textContent=brandName();bx.appendChild(t);
+  const sm=document.createElement('small');sm.textContent='Touche pour fermer';bx.appendChild(sm);
+  const close=()=>{bx.remove();document.removeEventListener('keydown',esc);};
+  const esc=e=>{if(e.key==='Escape')close();};
+  bx.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(bx);
+}
+$('appLogo').addEventListener('click',openLogoBox);$('logoPrev').addEventListener('click',openLogoBox);
 $('logoPick').addEventListener('click',()=>$('logoFile').click());
-$('logoReset').addEventListener('click',()=>{data.settings.logo='';save();renderAll();toast('Image d’origine rétablie');});
+$('logoReset').addEventListener('click',()=>{data.settings.logo='';try{localStorage.removeItem(LOGOBIG);}catch(e){}save();renderAll();toast('Image d’origine rétablie');});
 $('logoFile').addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   const rd=new FileReader();
@@ -1701,8 +1767,9 @@ $('logoFile').addEventListener('change',e=>{
   rd.onload=()=>{const im=new Image();
     im.onerror=()=>alert('Ce fichier n’est pas une image lisible.');
     im.onload=()=>{const S=128,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d'),m=Math.min(im.width,im.height);
-      x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);
+      x.fillStyle='#fff';x.fillRect(0,0,S,S);const k0=S/Math.max(im.width,im.height);x.drawImage(im,(S-im.width*k0)/2,(S-im.height*k0)/2,im.width*k0,im.height*k0);
       try{data.settings.logo=cv.toDataURL('image/png');}catch(err){alert('Image non utilisable.');return;}
+      try{const k=Math.min(1,1000/Math.max(im.width,im.height)),bc=document.createElement('canvas');bc.width=Math.round(im.width*k);bc.height=Math.round(im.height*k);const bx2=bc.getContext('2d');bx2.fillStyle='#fff';bx2.fillRect(0,0,bc.width,bc.height);bx2.drawImage(im,0,0,bc.width,bc.height);localStorage.setItem(LOGOBIG,bc.toDataURL('image/jpeg',.9));}catch(err){try{localStorage.removeItem(LOGOBIG);}catch(e2){}}
       save();renderAll();toast('Image enregistrée ✓');};
     im.src=rd.result;};
   rd.readAsDataURL(f);
@@ -1715,11 +1782,19 @@ function renderCustomUi(){
   $('fTheme').classList.toggle('hidden',on);$('fAccent').classList.toggle('hidden',on);
   if(!$('cuGrid').children.length){
     $('cuGrid').innerHTML=CU_KEYS.map(k=>'<div class="field"><label for="cu_'+k[0]+'">'+k[1]+'</label><input type="color" id="cu_'+k[0]+'" data-cu="'+k[0]+'"></div>').join('');
-    $('cuPresets').innerHTML=CU_PRESETS.map((p,i)=>'<button type="button" class="prchip" data-pr="'+i+'"><i style="background:'+p.brand+'"></i>'+p.n+'</button>').join('');
+  }
+  const gal=$('themeGal');
+  if(gal){
+    const cur=c&&c.on?CU_PRESETS.findIndex(p=>CU_KEYS.every(k=>p[k[0]]===c[k[0]])):-1;
+    gal.innerHTML='<button type="button" class="thc'+(!on?' sel':'')+'" data-th="-1" style="--tb:#f4f3ee;--ts:#ffffff;--ti:#16202f;--tc:#f5b400"><span class="tp"><i></i><i></i></span><b>Original</b><small>clair / sombre auto</small></button>'
+      +CU_PRESETS.map((p,i)=>'<button type="button" class="thc'+(i===cur?' sel':'')+'" data-th="'+i+'" style="--tb:'+p.bg+';--ts:'+p.surface+';--ti:'+p.ink+';--tc:'+p.brand+'"><span class="tp"><i></i><i></i></span><b>'+p.n+'</b></button>').join('');
   }
   const src=c||CU_PRESETS[0];
   document.querySelectorAll('#cuGrid input').forEach(el=>{if(document.activeElement!==el)el.value=src[el.dataset.cu];});
 }
+$('themeGal').addEventListener('click',e=>{const b=e.target.closest('.thc');if(!b)return;const i=+b.dataset.th;
+  if(i<0)data.settings.custom=null;else{const p={...CU_PRESETS[i]};delete p.n;data.settings.custom={on:true,...p};}
+  save();renderAll();toast(i<0?'Thème d’origine':'Thème « '+CU_PRESETS[i].n+' » appliqué ✓');});
 $('cuOn').addEventListener('change',e=>{ensureCustom().on=e.target.checked;save();renderAll();});
 $('cuGrid').addEventListener('input',e=>{const el=e.target;if(!el.dataset.cu)return;const c=ensureCustom();c[el.dataset.cu]=el.value;c.on=true;applyCustom();});
 $('cuGrid').addEventListener('change',()=>{save();renderAll();});
@@ -1758,6 +1833,7 @@ $('wipe').onclick=()=>ask('Effacer TOUTES les données de cet appareil ?',()=>as
 /* ================= AFFICHAGE GLOBAL ================= */
 function renderAll(){_W=null;applyTheme();renderSettings();renderHome();renderCal();renderReport();}
 initSettings();renderAll();setStatus(true);
+try{showView(['cal','home','report','set'].includes(data.settings.startView)?data.settings.startView:'cal');}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 
 
